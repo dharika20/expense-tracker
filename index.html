@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Expense Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0f14;
+      --surface: #161920;
+      --ink: #e8eaf0;
+      --muted: #6b7280;
+      --accent: #7c6dfa;
+      --accent2: #f59e42;
+      --border: #252833;
+      --shadow: 4px 4px 0px #7c6dfa;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 60px;
+      background-image: radial-gradient(circle at 20% 10%, rgba(124,109,250,0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(245,158,66,0.08) 0%, transparent 50%);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+      animation: fadeDown 0.5s ease both;
+    }
+
+    header .tag {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      letter-spacing: -1px;
+    }
+
+    header h1 span { color: var(--accent); }
+
+    header p {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* Input Card */
+    .input-card {
+      padding: 28px;
+      margin-bottom: 20px;
+      animation: fadeUp 0.5s 0.1s ease both;
+    }
+
+    .input-card h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 130px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input {
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    input::placeholder { color: #3d4150; }
+    input:focus { border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+
+    .btn-add {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      background: var(--accent);
+      color: #fff;
+      border: 2px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 22px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--accent);
+      transition: transform 0.1s, box-shadow 0.1s;
+      white-space: nowrap;
+      align-self: flex-end;
+    }
+
+    .btn-add:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--accent); }
+    .btn-add:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--accent); }
+
+    /* Summary Card */
+    .summary-card {
+      padding: 22px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.5s 0.2s ease both;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-total {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .summary-total span { color: var(--accent); }
+
+    .summary-count {
+      background: rgba(124,109,250,0.15);
+      border: 2px solid var(--accent);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      box-shadow: 2px 2px 0 var(--accent);
+      white-space: nowrap;
+    }
+
+    /* List Card */
+    .list-card {
+      padding: 0;
+      overflow: hidden;
+      animation: fadeUp 0.5s 0.3s ease both;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 28px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .list-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .btn-clear {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .btn-clear:hover { color: var(--accent); border-color: var(--accent); }
+
+    .expense-list {
+      list-style: none;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    .expense-list::-webkit-scrollbar { width: 6px; }
+    .expense-list::-webkit-scrollbar-track { background: var(--bg); }
+    .expense-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 28px;
+      border-bottom: 1.5px solid var(--border);
+      animation: slideIn 0.3s ease both;
+      transition: background 0.15s;
+    }
+
+    .expense-item:last-child { border-bottom: none; }
+    .expense-item:hover { background: var(--bg); }
+
+    .item-index {
+      font-size: 10px;
+      color: var(--border);
+      font-weight: 500;
+      min-width: 22px;
+    }
+
+    .item-name {
+      flex: 1;
+      font-size: 13px;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-amount {
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--border);
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .btn-delete:hover { color: var(--accent); background: rgba(124,109,250,0.12); }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .emoji { font-size: 2.5rem; margin-bottom: 12px; }
+    .empty-state p { font-size: 13px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--accent);
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      padding: 10px 20px;
+      border-radius: 30px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Animations */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%,60%  { transform: translateX(-6px); }
+      40%,80%  { transform: translateX(6px); }
+    }
+
+    .shake { animation: shake 0.35s ease; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="tag">📚 Student Tool</div>
+    <h1>Expense <span>Tracker</span></h1>
+    <p>Keep your spending in check, one entry at a time.</p>
+  </header>
+
+  <!-- Input -->
+  <div class="card input-card">
+    <h2>Add Expense</h2>
+    <div class="field-row">
+      <div class="field">
+        <label for="expName">Expense Name</label>
+        <input id="expName" type="text" placeholder="e.g. Lunch, Books…" autocomplete="off"/>
+      </div>
+      <div class="field" style="max-width:140px">
+        <label for="expAmount">Amount (₹)</label>
+        <input id="expAmount" type="number" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+      <button class="btn-add" onclick="addExpense()">+ Add</button>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card summary-card">
+    <div>
+      <div class="summary-label">Total Spent</div>
+      <div class="summary-total">₹<span id="totalAmount">0.00</span></div>
+    </div>
+    <div class="summary-count" id="countBadge">0 items</div>
+  </div>
+
+  <!-- List -->
+  <div class="card list-card">
+    <div class="list-header">
+      <h2>Expenses</h2>
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+    </div>
+    <ul class="expense-list" id="expenseList">
+      <li class="empty-state">
+        <div class="emoji">🛍️</div>
+        <p>No expenses yet.<br>Add one above to get started!</p>
+      </li>
+    </ul>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let expenses = JSON.parse(localStorage.getItem('student_expenses') || '[]');
+
+    function save() {
+      localStorage.setItem('student_expenses', JSON.stringify(expenses));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function render() {
+      const list = document.getElementById('expenseList');
+      const total = expenses.reduce((s, e) => s + e.amount, 0);
+
+      document.getElementById('totalAmount').textContent = total.toFixed(2);
+      document.getElementById('countBadge').textContent =
+        expenses.length + ' item' + (expenses.length !== 1 ? 's' : '');
+
+      if (expenses.length === 0) {
+        list.innerHTML = '<li class="empty-state"><div class="emoji">🛍️</div><p>No expenses yet.<br>Add one above to get started!</p></li>';
+        return;
+      }
+
+      list.innerHTML = expenses.map(function(e, i) {
+        return '<li class="expense-item">' +
+          '<span class="item-index">' + String(i+1).padStart(2,'0') + '</span>' +
+          '<span class="item-name" title="' + escHtml(e.name) + '">' + escHtml(e.name) + '</span>' +
+          '<span class="item-amount">₹' + e.amount.toFixed(2) + '</span>' +
+          '<button class="btn-delete" onclick="deleteExpense(' + i + ')" title="Remove">✕</button>' +
+          '</li>';
+      }).join('');
+    }
+
+    function escHtml(s) {
+      return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function addExpense() {
+      var nameEl   = document.getElementById('expName');
+      var amountEl = document.getElementById('expAmount');
+      var name   = nameEl.value.trim();
+      var amount = parseFloat(amountEl.value);
+
+      if (!name || isNaN(amount) || amount <= 0) {
+        [nameEl, amountEl].forEach(function(el) {
+          el.classList.remove('shake');
+          void el.offsetWidth;
+          el.classList.add('shake');
+          setTimeout(function(){ el.classList.remove('shake'); }, 400);
+        });
+        showToast('⚠️ Please enter a valid name & amount.');
+        return;
+      }
+
+      expenses.unshift({ name: name, amount: amount, id: Date.now() });
+      save();
+      render();
+      nameEl.value   = '';
+      amountEl.value = '';
+      nameEl.focus();
+      showToast('✅ "' + name + '" added!');
+    }
+
+    function deleteExpense(i) {
+      var name = expenses[i].name;
+      expenses.splice(i, 1);
+      save();
+      render();
+      showToast('🗑️ "' + name + '" removed.');
+    }
+
+    function clearAll() {
+      if (expenses.length === 0) return;
+      if (!confirm('Clear all expenses? This cannot be undone.')) return;
+      expenses = [];
+      save();
+      render();
+      showToast('🧹 All expenses cleared.');
+    }
+
+    document.getElementById('expName').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') document.getElementById('expAmount').focus();
+    });
+    document.getElementById('expAmount').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') addExpense();
+    });
+
+    render();
+  </script>
+</body>
+</html>
